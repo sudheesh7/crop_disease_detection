@@ -1,5 +1,8 @@
 import pytesseract
 
+pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+
 def ocr_speech_bubbles(original_img, bubble_boxes):
     texts = []
     for (x, y, w, h) in bubble_boxes:

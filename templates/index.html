@@ -1,32 +1,170 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Comic Dialogue Extractor</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; }
-        .container { max-width: 600px; margin: auto; }
-        .dialogue-box { background: #f4f4f4; padding: 10px; margin: 10px 0; border-radius: 5px; }
-        img { max-width: 100%; margin-top: 20px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OCR Text Extractor</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:400,700&display=swap">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Inter', -webkit-system, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #000000 100%);
+      color: #fff;
+    }
+    .container {
+      max-width: 650px;
+      margin: 64px auto;
+      padding: 32px 20px 32px 20px;
+      background: #222;
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5), 0 10px 10px -5px rgba(0,0,0,0.3);
+    }
+    .header { text-align: center; margin-bottom: 32px; }
+    .title { font-size: 2.5rem; font-weight: 700; }
+    .subtitle { font-size: 1.1rem; color: #e2e8f0;}
+    .developer-credit { margin-top: 1rem; color: #bbbbbb; font-size: 1rem;}
+    .upload-area {
+      border: 2px dashed #555;
+      border-radius: 12px;
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 24px;
+      background: #2a2a2a;
+      transition: background 0.3s;
+      position: relative;
+    }
+    .upload-area.dragover { border-color: #aaa; background: #404040;}
+    .upload-icon { font-size: 3rem; color: #ccc; margin-bottom: 1rem;}
+    .upload-text { font-size: 1.1rem; margin-bottom: 0.5rem;}
+    .upload-subtext { font-size: 0.9rem; color: #aaa;}
+    .file-input { display: none; }
+    .upload-btn,
+    .extract-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #333 0%, #555 100%);
+      color: #fff;
+      border: 1px solid #666;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 1rem 0 0 0;
+      transition: all 0.2s;
+    }
+    .upload-btn:active,
+    .extract-btn:active { background: #444;}
+    .extract-btn:disabled { background: #a0aec0; cursor: not-allowed;}
+    .preview-container { margin: 1.5rem 0 0 0; text-align: center;}
+    .preview-image { max-width: 100%; max-height: 250px; border-radius: 8px; box-shadow: 0 2px 8px #0002;}
+    .result-container { 
+      margin-top: 2rem; 
+      display: none;
+    }
+    .result-container.show {
+      display: block;
+    }
+    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;}
+    .result-title { font-size: 1.2rem; font-weight: 600;}
+    .copy-btn {
+      background: #333; color:white; border:1px solid #555;
+      padding:0.4rem 1rem; border-radius:6px;font-size:0.96rem;cursor:pointer;
+      margin-left: 12px;
+    }
+    .result-text {
+      width: 100%;
+      background: #2a2a2a;
+      border: 1px solid #555;
+      border-radius: 8px;
+      padding: 1rem;
+      min-height: 120px;
+      font-family: Monaco, Menlo, Ubuntu Mono, monospace;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      resize: vertical;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: #48bb78;
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+      transform: translateX(400px);
+      transition: transform 0.3s;
+      z-index: 50;
+    }
+    .toast.show { transform: translateX(0);}
+    
+    .flash-messages {
+      margin: 1rem 0;
+      animation: slideDown 0.3s ease-out;
+    }
+    
+    .flash-message {
+      background: #ef4444;
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Comic Dialogue Extractor</h1>
-        <form method="post" enctype="multipart/form-data">
-            <input type="file" name="file" accept="image/*" required>
-            <button type="submit">Upload & Extract</button>
-        </form>
-        {% if image_url %}
-            <h2>Uploaded Image:</h2>
-            <img src="/{{ image_url }}" alt="Uploaded Comic Page">
-        {% endif %}
-        {% if dialogues %}
-            <h2>Extracted Dialogues:</h2>
-            {% for dialogue in dialogues %}
-                <div class="dialogue-box">{{ dialogue }}</div>
-            {% endfor %}
-        {% endif %}
+  <div class="container">
+    <header class="header">
+      <h1 class="title">OCR Text Extractor</h1>
+      <p class="subtitle">Upload an image and extract text using advanced OCR technology</p>
+      <div class="developer-credit">
+        <p>Developed by Sudheesh</p>
+        <p>Internship Project</p>
+      </div>
+    </header>
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-icon">📄</div>
+      <div class="upload-text">Drop your image here or click to browse</div>
+      <div class="upload-subtext">Supports JPG, PNG files</div>
+      <button class="upload-btn" id="uploadBtn" type="button">Choose Image File</button>
+      <input type="file" class="file-input" id="fileInput" name="file" accept=".jpg,.jpeg,.png"/>
     </div>
+
+    <div class="preview-container" id="previewContainer" style="display:none;">
+      <img class="preview-image" id="previewImage" alt="Preview" />
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for message in messages %}
+            <div class="flash-message">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <button class="extract-btn" id="extractBtn" disabled>Process Image</button>
+    
+    <div class="result-container" id="resultContainer" {% if not dialogues %}style="display:none"{% endif %}>
+      <div class="result-header">
+        <h3 class="result-title">Extracted Text</h3>
+        <button class="copy-btn" id="copyBtn" type="button">Copy Text</button>
+      </div>
+      <textarea class="result-text" id="resultText" readonly>{% if dialogues %}{{ dialogues }}{% endif %}</textarea>
+    </div>
+    <div class="toast" id="toast">Text copied to clipboard!</div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
